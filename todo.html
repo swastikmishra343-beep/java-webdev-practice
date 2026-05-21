@@ -1,0 +1,171 @@
+
+<style>
+  .todo-wrap { padding: 1rem 0; font-family: var(--font-sans); }
+  .day-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 12px; overflow: hidden; }
+  .day-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; cursor: pointer; user-select: none; }
+  .day-header:hover { background: var(--color-background-secondary); }
+  .day-left { display: flex; align-items: center; gap: 10px; }
+  .day-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: var(--border-radius-md); }
+  .day-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .day-progress { font-size: 12px; color: var(--color-text-secondary); }
+  .day-body { padding: 0 16px 12px; border-top: 0.5px solid var(--color-border-tertiary); }
+  .task-item { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .task-item:last-child { border-bottom: none; }
+  .task-cb { width: 17px; height: 17px; min-width: 17px; border: 1.5px solid var(--color-border-primary); border-radius: 4px; cursor: pointer; margin-top: 2px; display: flex; align-items: center; justify-content: center; transition: background 0.15s, border-color 0.15s; }
+  .task-cb.done { background: #1D9E75; border-color: #1D9E75; }
+  .task-cb.done::after { content: ''; display: block; width: 5px; height: 8px; border: 2px solid #fff; border-top: none; border-left: none; transform: rotate(45deg) translateY(-1px); }
+  .task-text { font-size: 14px; color: var(--color-text-primary); line-height: 1.5; }
+  .task-text.done { color: var(--color-text-tertiary); text-decoration: line-through; }
+  .chevron { font-size: 16px; color: var(--color-text-secondary); transition: transform 0.2s; }
+  .chevron.open { transform: rotate(180deg); }
+  .progress-bar-wrap { height: 4px; background: var(--color-background-secondary); }
+  .progress-bar { height: 4px; background: #1D9E75; transition: width 0.3s; }
+  .weekly-card { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 16px; }
+  .weekly-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .weekly-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .weekly-item { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--color-text-primary); }
+  .weekly-dot { width: 6px; height: 6px; min-width: 6px; background: #1D9E75; border-radius: 50%; margin-top: 5px; }
+  .overall-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .overall-label { font-size: 13px; color: var(--color-text-secondary); min-width: 60px; }
+  .overall-bar-bg { flex: 1; height: 6px; background: var(--color-background-secondary); border-radius: 4px; overflow: hidden; }
+  .overall-bar { height: 6px; background: #1D9E75; border-radius: 4px; transition: width 0.3s; }
+  .overall-pct { font-size: 13px; font-weight: 500; color: #1D9E75; min-width: 36px; text-align: right; }
+</style>
+
+<div class="todo-wrap">
+  <h2 class="sr-only">7-day study to-do checklist</h2>
+
+  <div class="weekly-card">
+    <div class="weekly-title">Weekly targets</div>
+    <div class="weekly-grid">
+      <div class="weekly-item"><div class="weekly-dot"></div>10–12 DSA problems solved</div>
+      <div class="weekly-item"><div class="weekly-dot"></div>One basic webpage made</div>
+      <div class="weekly-item"><div class="weekly-dot"></div>A GitHub repo with your work</div>
+      <div class="weekly-item"><div class="weekly-dot"></div>A README showing progress</div>
+    </div>
+  </div>
+
+  <div class="overall-wrap">
+    <span class="overall-label">Overall</span>
+    <div class="overall-bar-bg"><div class="overall-bar" id="overall-bar" style="width:0%"></div></div>
+    <span class="overall-pct" id="overall-pct">0%</span>
+  </div>
+
+  <div id="days-container"></div>
+</div>
+
+<script>
+const days = [
+  { label: "Day 1", color: "#534AB7", light: "#EEEDFE", tasks: [
+    "Open your Java practice setup",
+    "Revise Java basics: class, object, method, if, loops, arrays",
+    "Solve 2 easy array problems",
+    "Create or open your GitHub repo for practice",
+    "Start a simple HTML page"
+  ]},
+  { label: "Day 2", color: "#185FA5", light: "#E6F1FB", tasks: [
+    "Revise Java strings",
+    "Solve 2 string problems",
+    "Learn CSS basics: selectors, colors, spacing, box model",
+    "Style your HTML page a little",
+    "Save your work"
+  ]},
+  { label: "Day 3", color: "#3B6D11", light: "#EAF3DE", tasks: [
+    "Learn time complexity basics",
+    "Solve 2 DSA problems and write short explanations",
+    "Learn GitHub basics: commit, push, README",
+    "Push your code to GitHub",
+    "Check that your repo is public"
+  ]},
+  { label: "Day 4", color: "#BA7517", light: "#FAEEDA", tasks: [
+    "Start recursion basics in Java",
+    "Solve 1–2 recursion problems",
+    "Learn JavaScript basics: variables, functions, conditions",
+    "Add one small interactive thing to your webpage"
+  ]},
+  { label: "Day 5", color: "#993C1D", light: "#FAECE7", tasks: [
+    "Continue recursion or start searching/sorting basics",
+    "Solve 2 more DSA problems",
+    "Learn flexbox in CSS",
+    "Improve the layout of your webpage"
+  ]},
+  { label: "Day 6", color: "#993556", light: "#FBEAF0", tasks: [
+    "Revise old problems without looking at solutions",
+    "Fix weak Java topics",
+    "Clean up your code and notes",
+    "Push all changes to GitHub"
+  ]},
+  { label: "Day 7", color: "#5F5E5A", light: "#F1EFE8", tasks: [
+    "Count how many problems you solved this week",
+    "Review what Java topics are still weak",
+    "Review what web dev topics were hard",
+    "Update your README with progress",
+    "Plan the next week"
+  ]}
+];
+
+const state = days.map(d => d.tasks.map(() => false));
+
+function updateOverall() {
+  const total = state.flat().length;
+  const done = state.flat().filter(Boolean).length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('overall-bar').style.width = pct + '%';
+  document.getElementById('overall-pct').textContent = pct + '%';
+}
+
+function renderDays() {
+  const container = document.getElementById('days-container');
+  container.innerHTML = '';
+  days.forEach((day, di) => {
+    const done = state[di].filter(Boolean).length;
+    const total = day.tasks.length;
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    card.innerHTML = `
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${Math.round((done/total)*100)}%"></div></div>
+      <div class="day-header" id="hdr-${di}">
+        <div class="day-left">
+          <span class="day-badge" style="background:${day.light};color:${day.color}">${day.label}</span>
+          <span class="day-title">${done === total ? '✓ Complete' : day.tasks[done] || day.tasks[0]}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="day-progress">${done}/${total}</span>
+          <i class="ti ti-chevron-down chevron" id="chev-${di}" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="day-body" id="body-${di}" style="display:none">
+        ${day.tasks.map((t, ti) => `
+          <div class="task-item">
+            <div class="task-cb ${state[di][ti] ? 'done' : ''}" id="cb-${di}-${ti}" role="checkbox" aria-checked="${state[di][ti]}" tabindex="0" aria-label="${t}"></div>
+            <span class="task-text ${state[di][ti] ? 'done' : ''}" id="txt-${di}-${ti}">${t}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+
+    document.getElementById(`hdr-${di}`).addEventListener('click', () => {
+      const body = document.getElementById(`body-${di}`);
+      const chev = document.getElementById(`chev-${di}`);
+      const open = body.style.display === 'block';
+      body.style.display = open ? 'none' : 'block';
+      chev.classList.toggle('open', !open);
+    });
+
+    day.tasks.forEach((_, ti) => {
+      const cb = document.getElementById(`cb-${di}-${ti}`);
+      const toggle = () => {
+        state[di][ti] = !state[di][ti];
+        renderDays();
+        updateOverall();
+      };
+      cb.addEventListener('click', toggle);
+      cb.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+    });
+  });
+}
+
+renderDays();
+updateOverall();
+</script>
